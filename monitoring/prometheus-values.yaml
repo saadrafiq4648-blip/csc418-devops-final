@@ -60,10 +60,14 @@ grafana:
   service:
     type: NodePort
     nodePort: 30030
+  env:
+    GF_PLUGINS_PREINSTALL: ""
+  livenessProbe:
+    initialDelaySeconds: 120
   resources:
     requests:
       cpu: 100m
       memory: 128Mi
     limits:
-      cpu: 300m
-      memory: 384Mi
+      cpu: 1000m
+      memory: 512Mi
