@@ -20,7 +20,7 @@ def test_homepage_loads_and_displays_products(driver):
     """Verify homepage renders CloudMart banner and 5 seeded catalog products."""
     driver.get(APP_URL)
     banner = driver.find_element(By.ID, "app-banner").text
-    assert "CloudMart v" in banner
+    assert "CloudMart v9.9" in banner
     rows = driver.find_elements(By.CSS_SELECTOR, "#products-table tbody tr.product-row")
     assert len(rows) >= 5
 
