@@ -6,7 +6,7 @@ from prometheus_flask_exporter import PrometheusMetrics
 app = Flask(__name__)
 metrics = PrometheusMetrics(app, group_by="endpoint")
 
-APP_BANNER = "CloudMart v1.0"
+APP_BANNER = "CloudMart v2.0"
 CATALOG_URL = os.getenv("CATALOG_URL", "http://catalog-service:5001")
 ORDERS_URL = os.getenv("ORDERS_URL", "http://orders-service:5002")
 

@@ -47,7 +47,7 @@ def test_index_renders_banner_and_products(monkeypatch):
     resp = client.get("/")
     assert resp.status_code == 200
     html = resp.get_data(as_text=True)
-    assert "CloudMart v1.0" in html
+    assert "CloudMart v2.0" in html
     assert "Cloud Laptop Pro 16" in html
 
 
