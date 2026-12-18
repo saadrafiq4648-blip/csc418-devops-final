@@ -57,6 +57,7 @@ pipeline {
                                 -r services/orders/requirements.txt \
                                 -r services/frontend/requirements.txt
                             pytest services/ -v --junitxml=test-results/unit-tests.xml
+                            chmod -R 777 test-results .pytest_cache || true
                         '''
                     }
                 }
@@ -92,7 +93,7 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    mkdir -p test-results screenshots
+                    mkdir -p functional-results screenshots
                     cleanup_compose() {
                         docker compose down -v --remove-orphans || true
                     }
@@ -114,13 +115,13 @@ pipeline {
                         exit 1
                     fi
 
-                    APP_URL=http://localhost:15000 /opt/devops-venv/bin/pytest tests/functional/ -v --junitxml=test-results/functional-tests.xml
+                    APP_URL=http://localhost:15000 /opt/devops-venv/bin/pytest tests/functional/ -v --junitxml=functional-results/functional-tests.xml
                 '''
             }
             post {
                 always {
                     archiveArtifacts artifacts: 'screenshots/*.png', allowEmptyArchive: true
-                    junit allowEmptyResults: true, testResults: 'test-results/functional-tests.xml'
+                    junit allowEmptyResults: true, testResults: 'functional-results/functional-tests.xml'
                 }
             }
         }
