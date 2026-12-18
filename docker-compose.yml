@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: cloudmart-postgres
+    environment:
+      POSTGRES_DB: cloudmart
+      POSTGRES_USER: cloudmart
+      POSTGRES_PASSWORD: cloudmart123
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudmart -d cloudmart"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  catalog-service:
+    image: ${DOCKER_USER:-saadrafiqcuteboy}/cloudmart-catalog:${IMAGE_TAG:-latest}
+    build: ./services/catalog
+    container_name: cloudmart-catalog
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: cloudmart
+      DB_USER: cloudmart
+      DB_PASSWORD: cloudmart123
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "15001:5001"
+
+  orders-service:
+    image: ${DOCKER_USER:-saadrafiqcuteboy}/cloudmart-orders:${IMAGE_TAG:-latest}
+    build: ./services/orders
+    container_name: cloudmart-orders
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: cloudmart
+      DB_USER: cloudmart
+      DB_PASSWORD: cloudmart123
+      CATALOG_URL: http://catalog-service:5001
+      CPU_WORK_ITERS: "1000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+    ports:
+      - "15002:5002"
+
+  frontend-service:
+    image: ${DOCKER_USER:-saadrafiqcuteboy}/cloudmart-frontend:${IMAGE_TAG:-latest}
+    build: ./services/frontend
+    container_name: cloudmart-frontend
+    environment:
+      CATALOG_URL: http://catalog-service:5001
+      ORDERS_URL: http://orders-service:5002
+    depends_on:
+      catalog-service:
+        condition: service_started
+      orders-service:
+        condition: service_started
+    ports:
+      - "15000:5000"
